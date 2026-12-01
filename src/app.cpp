@@ -47,10 +47,11 @@ namespace alc
     // The detection engine's configure retry spacing, for log messages.
     constexpr uint32_t M_ENGINE_RETRY_MS { static_cast<uint32_t>(DetectionEngine::M_COOLDOWN_RETRY_MS) };
 
-    // How long an event report advertises: about five adverts at 20 ms. The fire
-    // output asserts FireGate::M_ANNOUNCE_MS after a fired report's burst starts
-    // (event reports design section 5.3).
-    constexpr int64_t M_REPORT_BURST_MS { 100 };
+    // How long an event report advertises: 300 ms, about twelve adverts at 20 ms, so
+    // a hub may scan at a low duty cycle (NM request, 2026-12-01). The fire output
+    // asserts once the whole burst is on air, so the two are one value (event
+    // reports design section 5.3).
+    constexpr int64_t M_REPORT_BURST_MS { FireGate::M_ANNOUNCE_MS };
 
     // How often a failing report counter refill is retried.
     constexpr int64_t M_REPORT_REFILL_RETRY_MS { 60 * 1000 };
@@ -867,14 +868,12 @@ namespace alc
 
     // THE FIRED REPORT (event reports design section 5.3). The gate holds the
     // output back for FireGate::M_ANNOUNCE_MS from the tick the condition rises,
-    // while the report's burst goes out. Where the supply is already up (an armed
-    // trigger delay, or a FIRE during a pending delay) the output asserts on the
-    // next tick, and the condition is re-evaluated then, so a Disarm or any fault
-    // inside the window drops it and the fire is cancelled. Where the supply still
-    // has to rise (a live FIRE, an undelayed motion trigger), prepareFireSupply()
-    // below blocks for the settle, the gate is re-evaluated and the output asserts
-    // in this SAME tick - no command is processed in between, so that fire cannot
-    // be cancelled once announced. A falling
+    // while the report's whole burst goes out. Where the supply still has to rise
+    // (a live FIRE, an undelayed motion trigger), prepareFireSupply() below blocks
+    // for the 100 ms settle inside the window. Either way the output asserts on the
+    // first tick after the window, and the condition is re-evaluated on every tick
+    // until then, so a Disarm or any fault inside the window drops it and the fire
+    // is cancelled. A falling
     // condition - including the disarm path's re-derivation - only resets the
     // gate and never sends anything.
     bool firePermitted { m_fire_gate.Update(fireCondition, k_uptime_get()) };
@@ -1901,10 +1900,9 @@ namespace alc
         // fired report and asserts FireGate::M_ANNOUNCE_MS later. The supply is
         // NOT raised here: the announce in updateOutputState(), later this same
         // tick, starts the burst and then raises it, so the 100 ms settle overlaps
-        // the burst and FIRE asserts ~100 ms after receipt, in this same tick, with
-        // no chance for a Disarm to cancel it (design section 5.3). Only a FIRE
-        // whose supply is already up (a pending trigger delay) asserts on the next
-        // tick, where a Disarm or a fault before then cancels it. A rehearsal never
+        // the burst. FIRE asserts on the first tick after the whole burst, about
+        // 300-400 ms after receipt; a Disarm or a fault before then cancels it
+        // (design section 5.3). A rehearsal never
         // touches the pins or the supply, and sends nothing. No overlay.
         bool live { m_arming.State() == ArmState::Active };
 

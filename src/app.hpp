@@ -211,7 +211,7 @@ namespace alc
       int initReports();
 
       // Seals one event report with the cached battery reading and starts its
-      // 100 ms burst. -EPERM if reports are off or the event is switched off,
+      // 300 ms burst. -EPERM if reports are off or the event is switched off,
       // -ENOSPC if no counter is reserved, or the crypto or advertiser error. The
       // counter refill is the main loop's, never this path's.
       int sendReport(report::ReportEvent event);
