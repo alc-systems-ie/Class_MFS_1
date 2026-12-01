@@ -23,7 +23,9 @@ namespace alc
   class FireGate
   {
     public:
-      static constexpr int64_t M_ANNOUNCE_MS { 100 };
+      // The whole report burst (App's M_REPORT_BURST_MS is this value): the fire waits
+      // until every advert is on air (owner, 2026-12-01).
+      static constexpr int64_t M_ANNOUNCE_MS { 300 };
 
       FireGate() = default;
 

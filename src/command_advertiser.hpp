@@ -11,7 +11,7 @@ namespace alc
    * MFS_1 is otherwise observer-only (`CommandScanner`, command_scanner.hpp) —
    * see docs/tan-scheme.md section 6.1: the device never advertises to solicit
    * contact. An event report (docs/superpowers/specs/2026-11-24-event-reports-design.md
-   * section 5) is the documented exception: a 100 ms burst sent only while the
+   * section 5) is the documented exception: a 300 ms burst sent only while the
    * device is Active (or as it leaves Active), so advertising is off the power
    * path otherwise.
    *
@@ -30,7 +30,7 @@ namespace alc
    * no connections. Zephyr's `samples/bluetooth/scan_adv` demonstrates the
    * Observer and Broadcaster roles coexisting on one controller, which is
    * exactly this class running alongside the existing `CommandScanner`. A
-   * 100 ms burst may perturb the scan; the scanner-loss fail-safe still applies
+   * 300 ms burst may perturb the scan; the scanner-loss fail-safe still applies
    * (it is keyed on the scanner stopping, not on missed windows).
    */
   class CommandAdvertiser

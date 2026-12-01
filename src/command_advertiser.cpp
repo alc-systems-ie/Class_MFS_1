@@ -15,7 +15,7 @@ namespace alc
   namespace
   {
     // 20 ms in 0.625 ms units: the fastest interval a non-connectable advert may
-    // use, so a 100 ms report burst carries about five adverts.
+    // use, so a 300 ms report burst carries about twelve adverts.
     constexpr uint32_t M_REPORT_ADV_INTERVAL_UNITS { 32 };
   }
 

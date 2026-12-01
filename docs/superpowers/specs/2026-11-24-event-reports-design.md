@@ -208,6 +208,10 @@ switch (§5.5); a switched-off event is simply not sent.
 3. Start a **100 ms burst at the fastest legal interval (20 ms)** — about five adverts.
    Non-fire reports use the same burst. **(builder's call:** 20 ms for every report;
    events are rare, so the cost is negligible.)
+   **Amended 2026-12-01 (owner, at the NM's request): the burst is 300 ms, about twelve
+   adverts, so a hub can scan at a low duty cycle (a 30 ms window every ~270 ms). The
+   interval stays at 20 ms. The fire waits for the whole burst: see the amendment under
+   step 4.**
 4. Assert the fire lines **100 ms after the burst starts**. Where the fire supply still
    has to be raised (FIRE, undelayed motion), the burst **overlaps the existing 100 ms
    supply settle**, so they add nothing. An armed delayed trigger, whose supply is already
@@ -225,7 +229,15 @@ switch (§5.5); a switched-off event is simply not sent.
 5. If the report cannot be built (crypto fault, no reserved counter), **fire anyway**
    with no extra wait, and log `Fire report not sent (%d) - firing anyway!`.
 
-Bound: **no fire is ever more than 100 ms later than today**, and FIRE goes from 10 s to
+**Amended 2026-12-01 (owner): the fire waits for the whole 300 ms burst**
+(`FireGate::M_ANNOUNCE_MS` = 300, and the burst length is that same value). The output
+asserts on the first 100 ms tick after the window, about 300–400 ms after the fire
+decision. The settle still overlaps the burst, but no fire asserts in the announce tick
+any more, so **a Disarm or a fault inside the window now cancels every fire**, a live FIRE
+and an undelayed motion trigger included. The bound below is superseded: no fire is more
+than about 400 ms later than before event reports.
+
+Bound (superseded 2026-12-01): **no fire is ever more than 100 ms later than today**, and FIRE goes from 10 s to
 about 0.1 s.
 
 ### 5.4 Battery

@@ -366,7 +366,7 @@ motion**, or is on **low battery** (below 2.7 V, once, re-armed at ≥ 2.8 V or 
 V<sub>BAT</sub> read at boot, after each arming battery test and every 6 h). **A
 disarmed device — Inactive or Arming — sends nothing**; a FIRE rehearsal sends nothing.
 Each report is one 16-byte service UUID, `reportId(4) ‖ ciphertext(8) ‖ tag(4)`, sent as a
-100 ms burst at 20 ms; the hub relays it unread. Keys: labels **0x08–0x0A** under the
+300 ms burst at 20 ms; the hub relays it unread. Keys: labels **0x08–0x0A** under the
 KMU `deviceSecret` (`docs/tan-scheme.md` §3), per device and **report generation**
 `CONFIG_MFS_REPORT_GENERATION`, with a never-reused counter reserved in blocks of 16 in
 `report/v1`. `tools/flash_device.sh` **bumps the generation** in `secrets/<serial>.conf`
@@ -375,13 +375,12 @@ before the build on every real flash (the file is verified before it is replaced
 failed flash still burns a generation; the NM tolerates any number of skipped generations.
 **Generation 0 — a plain `west build` — disables reports** (`Report generation 0` at
 boot). The fired report is sent from inside `updateOutputState()` on the condition's
-rising edge (`FireGate`), and the output asserts **100 ms later**: a live FIRE or an
-undelayed motion trigger raises its supply under the burst — blocking in the 100 ms
-settle — and asserts in that **same tick**, so no Disarm can cancel it once announced;
-a trigger whose supply is already up (an armed trigger delay, or a FIRE during a pending
-delay) asserts on the next tick, and only there can a Disarm or a fault inside the
-window cancel the fire — the device is then noted as fired only if the output actually
-asserted, so a cancelled fire is followed by *deactivated*. A report that cannot be built never delays a fire (`Fire report not sent
+rising edge (`FireGate`), and the output asserts **once the whole 300 ms burst is on
+air** (`FireGate::M_ANNOUNCE_MS`, which is also the burst length; owner, 2026-12-01), on
+the first tick after it — about 300–400 ms after the fire decision. A live FIRE or an
+undelayed motion trigger raises its supply under the burst (the 100 ms settle overlaps
+it). A Disarm or a fault inside the window cancels **every** fire — the device is then
+noted as fired only if the output actually asserted, so a cancelled fire is followed by *deactivated*. A report that cannot be built never delays a fire (`Fire report not sent
 (%d) - firing anyway!`). Settings byte 6 bits 0–3 **suppress** low battery / activated /
 deactivated / fired (zero = all on), applied only while Inactive and kept in `params/v1`
 (now 6 bytes; a 5-byte record still loads). Protocol **0x05**. **The fired report goes out at +20 dBm (POUTA); every other report stays at +10 dBm**
